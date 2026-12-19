@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOC AI - Real Website Security Scanner | MyTriv</title>
+    <meta name="description" content="Passive security scanner: TLS, security headers, cookies, OWASP Top 10 mapping, NIST CSF indicators and AI-assisted recommendations.">
+    <script>
+        // Apply saved theme/language before first paint (no flash).
+        (function () {
+            document.documentElement.classList.add('js');
+            try {
+                var t = localStorage.getItem('soc_theme');
+                if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', t);
+                var l = localStorage.getItem('soc_lang');
+                if (!l) l = (navigator.language || 'en').toLowerCase().indexOf('id') === 0 ? 'id' : 'en';
+                document.documentElement.setAttribute('lang', l);
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="css/style.css?v=20261217">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo" href="#home">
+                <i class="fas fa-shield-halved"></i>
+                <span>SOC<span class="accent">AI</span></span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link" data-i18n="nav.home">Home</a></li>
+                <li><a href="#scanner" class="nav-link" data-i18n="nav.scanner">Scanner</a></li>
+                <li><a href="#features" class="nav-link" data-i18n="nav.features">Features</a></li>
+                <li><a href="#owasp" class="nav-link" data-i18n="nav.owasp">OWASP</a></li>
+                <li><a href="#nist" class="nav-link" data-i18n="nav.nist">NIST</a></li>
+                <li><a href="#api" class="nav-link" data-i18n="nav.api">API</a></li>
+                <li><a href="#pricing" class="nav-link" data-i18n="nav.pricing">Pricing</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button type="button" class="icon-btn" id="langToggle" aria-label="Switch language">
+                    <i class="fas fa-language"></i><span data-lang-label>EN</span>
+                </button>
+                <button type="button" class="icon-btn" id="themeToggle" aria-label="Switch theme">
+                    <i class="fas fa-sun" data-theme-icon></i>
+                </button>
+                <a href="#scanner" class="btn btn-primary" data-i18n="nav.cta">Scan Gratis</a>
+            </div>
+            <button class="hamburger" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero + Scanner -->
+    <section id="home" class="hero">
+        <div class="hero-bg">
+            <div class="grid-overlay"></div>
+            <div class="glow glow-1"></div>
+            <div class="glow glow-2"></div>
+            <div class="glow glow-3"></div>
+        </div>
+
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-satellite-dish"></i>
+                <span data-i18n="hero.badge">Passive Scan · Real Results</span>
+            </div>
+            <h1 class="hero-title">
+                <span data-i18n="hero.title1">Know Your Attack Surface</span>
+                <span class="gradient-text" data-i18n="hero.title2">Before They Do</span>
+            </h1>
+            <p class="hero-subtitle" data-i18n="hero.subtitle">
+                Scan a website for real: TLS certificate, security headers, cookie flags, mixed content,
+                OWASP Top 10 mapping, NIST CSF indicators and prioritized recommendations.
+                No signup, no active exploitation.
+            </p>
+
+            <!-- Scanner -->
+            <div class="scanner-section" id="scanner">
+                <div class="scanner-card">
+                    <div class="scanner-header">
+                        <div class="scanner-icon"><i class="fas fa-satellite-dish"></i></div>
+                        <div class="scanner-title">
+                            <h3 data-i18n="scan.title">Website Security Scanner</h3>
+                            <p data-i18n="scan.subtitle">Passive analysis of what your site exposes publicly</p>
+                        </div>
+                        <span class="scanner-live"><span class="dot"></span> <span data-i18n="scan.live">live API</span></span>
+                    </div>
+
+                    <form id="scanForm" class="scanner-form" autocomplete="off">
+                        <div class="input-group">
+                            <div class="input-icon"><i class="fas fa-globe"></i></div>
+                            <input type="text" id="targetUrl" placeholder="https://your-website.com" maxlength="2048" required data-i18n-placeholder="scan.placeholder">
+                        </div>
+                        <button type="submit" class="btn btn-scan" id="scanBtn">
+                            <i class="fas fa-bolt"></i> <span data-i18n="scan.button">Start Security Scan</span>
+                        </button>
+                    </form>
+                    <p class="scanner-hint">
+                        <i class="fas fa-lock"></i>
+                        <span data-i18n="scan.hint">Only public http/https sites on ports 80/443. Private, local and metadata addresses are blocked.</span>
+                    </p>
+
+                    <!-- Progress -->
+                    <div id="scanProgress" class="scan-progress hidden">
+                        <div class="progress-header">
+                            <span class="progress-text" data-i18n="progress.validating">Validating target...</span>
+                            <span class="progress-percentage">0%</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill"></div></div>
+                        <div class="stages">
+                            <div class="stage"><i class="fas fa-link"></i><span data-i18n="stage.validate">Validate</span></div>
+                            <div class="stage"><i class="fas fa-download"></i><span data-i18n="stage.fetch">Fetch</span></div>
+                            <div class="stage"><i class="fas fa-magnifying-glass"></i><span data-i18n="stage.analyze">Analyze</span></div>
+                            <div class="stage"><i class="fas fa-file-shield"></i><span data-i18n="stage.report">Report</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Results -->
+                    <div id="scanResults" class="scan-results hidden">
+                        <div class="results-top">
+                            <div class="score-widget">
+                                <svg class="score-ring" viewBox="0 0 120 120" aria-hidden="true">
+                                    <circle class="score-track" cx="60" cy="60" r="54"></circle>
+                                    <circle class="score-fill" cx="60" cy="60" r="54"></circle>
+                                </svg>
+                                <div class="score-center">
+                                    <span class="score-number">--</span>
+                                    <span class="score-grade">--</span>
+                                </div>
+                            </div>
+                            <div class="results-meta">
+                                <div class="results-target" id="resultTarget"></div>
+                                <div class="results-sub" id="resultSub"></div>
+                                <div class="summary-grid" id="summaryGrid"></div>
+                            </div>
+                        </div>
+
+                        <div class="results-actions">
+                            <button type="button" class="btn btn-small" id="downloadReport">
+                                <i class="fas fa-download"></i> <span data-i18n="results.download">Download JSON Report</span>
+                            </button>
+                            <button type="button" class="btn btn-small btn-ghost" id="rescanBtn">
+                                <i class="fas fa-rotate-right"></i> <span data-i18n="results.rescan">Scan Another</span>
+                            </button>
+                        </div>
+
+                        <div class="results-section">
+                            <h4><i class="fas fa-triangle-exclamation"></i> <span data-i18n="results.findings">Findings</span> <span class="badge" id="findingsCount">0</span></h4>
+                            <div id="findingsList" class="findings-list"></div>
+                        </div>
+
+                        <div class="results-section">
+                            <h4><i class="fas fa-shield-virus"></i> <span data-i18n="results.owasp">OWASP Top 10 Mapping</span></h4>
+                            <div id="owaspResults" class="owasp-results"></div>
+                        </div>
+
+                        <div class="results-section">
+                            <h4><i class="fas fa-scale-balanced"></i> <span data-i18n="results.nist">NIST CSF Indicators</span> <span class="muted-note" data-i18n="results.nistNote">(surface-level heuristic)</span></h4>
+                            <div id="nistResults" class="nist-results"></div>
+                        </div>
+
+                        <div class="results-section">
+                            <h4><i class="fas fa-lock"></i> <span data-i18n="results.tech">TLS &amp; Security Headers</span></h4>
+                            <div id="techResults" class="tech-results"></div>
+                        </div>
+
+                        <div class="results-section">
+                            <h4><i class="fas fa-lightbulb"></i> <span data-i18n="results.recs">Recommendations</span> <span class="badge badge-soft" id="aiMode"></span></h4>
+                            <div id="aiResults" class="ai-results"></div>
+                        </div>
+                    </div>
+
+                    <div id="scanError" class="scan-error hidden"></div>
+                </div>
+            </div>
+
+            <div class="hero-chips">
+                <span><i class="fas fa-certificate"></i> <span data-i18n="chip.tls">TLS Inspection</span></span>
+                <span><i class="fas fa-shield-halved"></i> <span data-i18n="chip.owasp">OWASP Mapping</span></span>
+                <span><i class="fas fa-scale-balanced"></i> <span data-i18n="chip.nist">NIST Indicators</span></span>
+                <span><i class="fas fa-brain"></i> <span data-i18n="chip.ai">AI Recommendations</span></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="features">
+        <div class="section-head">
+            <span class="section-kicker" data-i18n="features.kicker">Capabilities</span>
+            <h2 data-i18n="features.title">What the scan actually checks</h2>
+            <p data-i18n="features.subtitle">Honest, evidence-based analysis - not a random score generator.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-lock"></i></div>
+                <h3 data-i18n="features.f1.title">TLS &amp; Certificate</h3>
+                <p data-i18n="features.f1.desc">Protocol version, trusted chain, expiry countdown and issuer of the certificate actually served.</p>
+                <span class="feature-tag" data-i18n="features.f1.tag">Real evidence</span>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-table-columns"></i></div>
+                <h3 data-i18n="features.f2.title">Security Headers</h3>
+                <p data-i18n="features.f2.desc">HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy and more.</p>
+                <span class="feature-tag">OWASP A05</span>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-cookie-bite"></i></div>
+                <h3 data-i18n="features.f3.title">Cookie Flags</h3>
+                <p data-i18n="features.f3.desc">Secure, HttpOnly and SameSite on every cookie the server sets - the usual session-hijack weak spots.</p>
+                <span class="feature-tag">OWASP A07</span>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-code"></i></div>
+                <h3 data-i18n="features.f4.title">Content Checks</h3>
+                <p data-i18n="features.f4.desc">Mixed content, insecure form actions, password fields over HTTP and technology disclosure.</p>
+                <span class="feature-tag">OWASP A02</span>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-list-check"></i></div>
+                <h3 data-i18n="features.f5.title">OWASP Top 10 Mapping</h3>
+                <p data-i18n="features.f5.desc">Every finding is grouped under its OWASP 2021 category with severity and a concrete fix.</p>
+                <span class="feature-tag">A01 - A10</span>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                <h3 data-i18n="features.f6.title">AI Recommendations</h3>
+                <p data-i18n="features.f6.desc">Prioritized remediation advice - rule-based by default, LLM-assisted when the AI service is configured.</p>
+                <span class="feature-tag" data-i18n="features.f6.tag">Optional AI</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- OWASP -->
+    <section id="owasp" class="owasp-section">
+        <div class="section-head">
+            <span class="section-kicker" data-i18n="owasp.kicker">OWASP Top 10 · 2021</span>
+            <h2 data-i18n="owasp.title">Comprehensive Vulnerability Coverage</h2>
+            <p data-i18n="owasp.subtitle">The scanner maps observed weaknesses to these categories.</p>
+        </div>
+        <div class="owasp-grid">
+            <div class="owasp-item"><span class="owasp-code">A01</span><h4 data-i18n="owasp.a01.t">Broken Access Control</h4><p data-i18n="owasp.a01.d">CORS misconfigurations and exposure of resources that should require authorization.</p></div>
+            <div class="owasp-item"><span class="owasp-code">A02</span><h4 data-i18n="owasp.a02.t">Cryptographic Failures</h4><p data-i18n="owasp.a02.d">Plain HTTP, expired or untrusted certificates, mixed content, insecure form targets.</p></div>
+            <div class="owasp-item"><span class="owasp-code">A03</span><h4 data-i18n="owasp.a03.t">Injection</h4><p data-i18n="owasp.a03.d">Related to unsafe content handling; deeper checks require active testing which is out of scope.</p></div>
+            <div class="owasp-item"><span class="owasp-code">A04</span><h4 data-i18n="owasp.a04.t">Insecure Design</h4><p data-i18n="owasp.a04.d">Security.txt / disclosure policy presence and missing defense layers.</p></div>
+            <div class="owasp-item"><span class="owasp-code">A05</span><h4 data-i18n="owasp.a05.t">Security Misconfiguration</h4><p data-i18n="owasp.a05.d">Missing headers, verbose banners, weak CSP, permissive settings.</p></div>
+            <div class="owasp-item"><span class="owasp-code">A06</span><h4 data-i18n="owasp.a06.t">Vulnerable Components</h4><p data-i18n="owasp.a06.d">Version disclosure in headers makes component fingerprinting easier.</p></div>
+            <div class="owasp-item"><span class="owasp-code">A07</span><h4 data-i18n="owasp.a07.t">Auth Failures</h4><p data-i18n="owasp.a07.d">Cookie flags, password forms over HTTP.</p></div>
+            <div class="owasp-item"><span class="owasp-code">A08</span><h4 data-i18n="owasp.a08.t">Data Integrity Failures</h4><p data-i18n="owasp.a08.d">Mixed content and unverified third-party resources.</p></div>
+            <div class="owasp-item"><span class="owasp-code">A09</span><h4 data-i18n="owasp.a09.t">Logging Failures</h4><p data-i18n="owasp.a09.d">Observable monitoring headers and disclosure channels.</p></div>
+            <div class="owasp-item"><span class="owasp-code">A10</span><h4 data-i18n="owasp.a10.t">SSRF</h4><p data-i18n="owasp.a10.d">Not tested against the target - and this scanner itself blocks SSRF targets.</p></div>
+        </div>
+    </section>
+
+    <!-- NIST -->
+    <section id="nist" class="nist-section">
+        <div class="section-head">
+            <span class="section-kicker" data-i18n="nist.kicker">NIST CSF</span>
+            <h2 data-i18n="nist.title">NIST Cybersecurity Framework Indicators</h2>
+            <p data-i18n="nist.subtitle">Derived from what is observable externally - honest indicators, not certification.</p>
+        </div>
+        <div class="nist-grid">
+            <div class="nist-function"><div class="nist-icon"><i class="fas fa-compass-drafting"></i></div><h4>IDENTIFY</h4><p data-i18n="nist.identify">Asset awareness: HTTPS, valid trust chain, live host.</p></div>
+            <div class="nist-function"><div class="nist-icon"><i class="fas fa-shield-halved"></i></div><h4>PROTECT</h4><p data-i18n="nist.protect">Hardening: headers, cookie flags, no severe exposures.</p></div>
+            <div class="nist-function"><div class="nist-icon"><i class="fas fa-eye"></i></div><h4>DETECT</h4><p data-i18n="nist.detect">Defense-in-depth signals: CSP, nosniff, referrer policy, no banners.</p></div>
+            <div class="nist-function"><div class="nist-icon"><i class="fas fa-bolt"></i></div><h4>RESPOND</h4><p data-i18n="nist.respond">Disclosure readiness: security.txt, HSTS, CSP.</p></div>
+            <div class="nist-function"><div class="nist-icon"><i class="fas fa-rotate"></i></div><h4>RECOVER</h4><p data-i18n="nist.recover">Resilience: cert runway, HSTS persistence, HTTPS redirects.</p></div>
+        </div>
+    </section>
+
+    <!-- API -->
+    <section id="api" class="api-section">
+        <div class="section-head">
+            <span class="section-kicker" data-i18n="api.kicker">API Integration</span>
+            <h2 data-i18n="api.title">A real, working REST API</h2>
+            <p data-i18n="api.subtitle">Same engine that powers the scanner above.</p>
+        </div>
+        <div class="api-grid">
+            <div class="api-endpoints">
+                <div class="api-endpoint">
+                    <span class="method get">GET</span>
+                    <div><h4>/api/health</h4><p data-i18n="api.health.desc">Service status and version.</p></div>
+                </div>
+                <div class="api-endpoint">
+                    <span class="method post">POST</span>
+                    <div><h4>/api/scan</h4><p><span data-i18n="api.scan.desc">Run a passive scan. Body:</span> <code>{"url": "https://example.com", "lang": "en"}</code></p></div>
+                </div>
+                <div class="api-note">
+                    <i class="fas fa-circle-info"></i>
+                    <span data-i18n="api.note">Rate limited per IP. Response includes score, grade, findings, OWASP groups, NIST indicators, TLS and headers.</span>
+                </div>
+            </div>
+            <div class="api-preview">
+                <div class="preview-tabs">
+                    <button class="tab active" data-tab="json">JSON</button>
+                    <button class="tab" data-tab="curl">cURL</button>
+                    <button class="tab" data-tab="python">Python</button>
+                </div>
+                <pre class="code-preview"><code id="apiCode"></code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="pricing-section">
+        <div class="section-head">
+            <span class="section-kicker" data-i18n="pricing.kicker">Pricing</span>
+            <h2 data-i18n="pricing.title">Simple plans</h2>
+            <p data-i18n="pricing.subtitle">During the open beta, scans are free.</p>
+        </div>
+        <div class="pricing-grid">
+            <div class="price-card">
+                <h3 data-i18n="pricing.free.title">Free</h3>
+                <div class="price">Rp0 <span data-i18n="pricing.free.per">/ beta</span></div>
+                <ul>
+                    <li><i class="fas fa-check"></i> <span data-i18n="pricing.free.i1">Unlimited manual scans (rate-limited)</span></li>
+                    <li><i class="fas fa-check"></i> <span data-i18n="pricing.free.i2">Full findings + OWASP mapping</span></li>
+                    <li><i class="fas fa-check"></i> <span data-i18n="pricing.free.i3">NIST indicators</span></li>
+                    <li><i class="fas fa-check"></i> <span data-i18n="pricing.free.i4">JSON report download</span></li>
+                </ul>
+                <a href="#scanner" class="btn btn-primary btn-block" data-i18n="pricing.free.cta">Scan Now</a>
+            </div>
+            <div class="price-card featured">
+                <div class="price-badge" data-i18n="pricing.pro.badge">Soon</div>
+                <h3 data-i18n="pricing.pro.title">Pro</h3>
+                <div class="price">TBA <span data-i18n="pricing.pro.per">/ month</span></div>
+                <ul>
+                    <li><i class="fas fa-check"></i> <span data-i18n="pricing.pro.i1">Higher rate limits</span></li>
+                    <li><i class="fas fa-check"></i> <span data-i18n="pricing.pro.i2">Scan history &amp; saved reports</span></li>
+                    <li><i class="fas fa-check"></i> <span data-i18n="pricing.pro.i3">API keys</span></li>
+                    <li><i class="fas fa-check"></i> <span data-i18n="pricing.pro.i4">Priority AI analysis</span></li>
+                </ul>
+                <a href="#api" class="btn btn-ghost btn-block" data-i18n="pricing.pro.cta">See API</a>
+            </div>
+            <div class="price-card">
+                <h3 data-i18n="pricing.ent.title">Enterprise</h3>
+                <div class="price" data-i18n="pricing.ent.price">Custom</div>
+                <ul>
+                    <li><i class="fas fa-check"></i> <span data-i18n="pricing.ent.i1">Dedicated instance</span></li>
+                    <li><i class="fas fa-check"></i> <span data-i18n="pricing.ent.i2">Custom checks &amp; integrations</span></li>
+                    <li><i class="fas fa-check"></i> <span data-i18n="pricing.ent.i3">Support &amp; SLA</span></li>
+                </ul>
+                <a href="https://mytriv.com" class="btn btn-ghost btn-block" data-i18n="pricing.ent.cta">Contact</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <div class="nav-logo"><i class="fas fa-shield-halved"></i><span>SOC<span class="accent">AI</span></span></div>
+                <p data-i18n="footer.blurb">Passive website security analysis by MyTriv. Built for defenders.</p>
+            </div>
+            <div class="footer-col">
+                <h5 data-i18n="footer.product">Product</h5>
+                <a href="#scanner" data-i18n="nav.scanner">Scanner</a>
+                <a href="#features" data-i18n="nav.features">Features</a>
+                <a href="#api" data-i18n="nav.api">API</a>
+                <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+            </div>
+            <div class="footer-col">
+                <h5 data-i18n="footer.frameworks">Frameworks</h5>
+                <a href="#owasp" data-i18n="footer.owasp">OWASP Top 10</a>
+                <a href="#nist" data-i18n="footer.nist">NIST CSF</a>
+                <a href="/api/health" data-i18n="footer.status">API Status</a>
+            </div>
+            <div class="footer-col">
+                <h5>MyTriv</h5>
+                <a href="https://mytriv.com">mytriv.com</a>
+                <a href="https://chat.mytriv.com">chat.mytriv.com</a>
+                <a href="https://soc.mytriv.com">soc.mytriv.com</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span data-i18n="footer.copy">© 2026 SOC AI · MyTriv. All rights reserved.</span>
+            <span class="footer-note" data-i18n="footer.note">Passive scanning only - never exploits the target.</span>
+        </div>
+    </footer>
+
+    <script src="js/main.js?v=20261217"></script>
+</body>
+</html>
